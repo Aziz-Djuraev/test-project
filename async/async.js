@@ -134,9 +134,7 @@ async function loadUsers() {
     } catch (error) {
         statusMessage.textContent = 'Ошибка при загрузке данных';
 
-        console.error(
-            new Error(`Ошибка загрузки пользователей: ${error.message}`)
-        );
+        console.error(`Ошибка загрузки пользователей: ${error.message}`);
     }
 }
 
@@ -173,20 +171,23 @@ function deleteOneUser(userId) {
 }
 
 // Получаем всех пользователей.
-function getAllUsers() {
-    if (users.length === 0) {
-        statusMessage.textContent = 'Нет пользователей для отображения';
-        return;
+async function getAllUsers() {
+    statusMessage.textContent = 'Данные загружаются';
+
+    try {
+        users = await getUsersFromServer();
+
+        saveUsersToStorage();
+
+        renderUsers();
+
+        statusMessage.textContent = 'Все пользователи загружены';
+
+    } catch (error) {
+        statusMessage.textContent = 'Ошибка при загрузке данных';
+
+        console.error(error);
     }
-
-    if (allCardsDisplayed) {
-        statusMessage.textContent = 'Все карточки уже отображены';
-        return;
-    }
-
-    renderUsers();
-
-    statusMessage.textContent = 'Все пользователи отображены';
 }
 
 // Обработчик удаления карточки.
