@@ -7,7 +7,6 @@ const getAllButton = document.querySelector('#get-all-users');
 const STORAGE_KEY = 'async-users';
 
 let users = [];
-let allCardsDisplayed = false;
 
 // Получаем пользователей из JSON.
 function getUsersFromServer() {
@@ -73,7 +72,6 @@ function renderUsers() {
 
     if (users.length === 0) {
         statusMessage.textContent = 'Пользователи отсутствуют';
-        allCardsDisplayed = true;
         return;
     }
 
@@ -109,7 +107,6 @@ function renderUsers() {
     });
 
     statusMessage.textContent = '';
-    allCardsDisplayed = true;
 }
 
 // Загружаем пользователей.
@@ -172,21 +169,24 @@ function deleteOneUser(userId) {
 
 // Получаем всех пользователей.
 async function getAllUsers() {
-    statusMessage.textContent = 'Данные загружаются';
-
     try {
-        users = await getUsersFromServer();
+        const receivedUsers = await getUsersFromServer();
+
+        if (users.length === receivedUsers.length) {
+            statusMessage.textContent = 'Все карточки уже отображены';
+            return;
+        }
+
+        users = receivedUsers;
 
         saveUsersToStorage();
-
         renderUsers();
 
-        statusMessage.textContent = 'Все пользователи загружены';
+        statusMessage.textContent = 'Все пользователи отображены';
 
     } catch (error) {
-        statusMessage.textContent = 'Ошибка при загрузке данных';
-
-        console.error(error);
+        statusMessage.textContent = 'Ошибка при загрузке пользователей';
+        console.error(error.message);
     }
 }
 
